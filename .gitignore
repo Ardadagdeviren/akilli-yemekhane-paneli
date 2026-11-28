@@ -1,0 +1,5 @@
+node_modules/
+.env
+.claude/launch.json
+dist/
+.DS_Store
