@@ -24,7 +24,7 @@ export const SCENES = [
   {
     id: 'detect',
     title: 'Yemek tanıma',
-    text: 'Yapay zekâ modelimiz önce tepsideki her kabı ayrı ayrı buluyor. Ardından görüntüyü günün menüsüyle eşleştirerek yemekleri tanıyor: pilav, et, çorba ve sebze.',
+    text: 'Yapay zekâ modelimiz önce tepsideki her kabı ayrı ayrı buluyor. Ardından görüntüyü günün menüsüyle eşleştirerek yemekleri tanıyor: güveç, pilav, fasulye ve çorba.',
   },
   {
     id: 'measure',
@@ -34,7 +34,12 @@ export const SCENES = [
   {
     id: 'panel',
     title: 'Yönetim paneli',
-    text: 'Her analizin sonucu, anında yemekhane yönetim paneline aktarılıyor. Toplam israf miktarı ve yemek bazlı sonuçlar, servis boyunca canlı olarak güncelleniyor. Yönetim artık neyin beğenildiğini, neyin geri döndüğünü veriyle görüyor.',
+    text: 'Analizin sonucu, anında yemekhane yönetim paneline aktarılıyor ve ilk kayıt oluşuyor.',
+  },
+  {
+    id: 'sequence',
+    title: 'Sıralı tarama',
+    text: 'Bant akmaya devam ettikçe kamera, sıradaki her tepsiyi tek tek tarıyor. Her tepsi ayrı bir kayıt olarak işleniyor; toplam israf ve yemek bazlı sonuçlar, servis boyunca canlı olarak güncelleniyor. Yönetim artık neyin beğenildiğini, neyin geri döndüğünü veriyle görüyor.',
   },
   {
     id: 'optimize',

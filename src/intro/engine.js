@@ -5,7 +5,7 @@ import { gsap } from 'gsap'
 import { MotionPathPlugin } from 'gsap/MotionPathPlugin'
 import { SCENES } from './narration.js'
 import {
-  BELT_TRAYS, DISHES4, HERO, HERO_CONSUMPTION, SNAPSHOTS, TRAYS_TOP, TRAY_SPAWN_X, SCAN_LEFT, TRAY_GAP,
+  BELT_TRAYS, DISHES4, HERO, HERO_CONSUMPTION, SNAPSHOTS, TRAYS_TOP, TRAY_SPAWN_X, SCAN_LEFT,
   ANALYZED_COUNT, scanDist, compCenter,
 } from './demoData.js'
 
@@ -115,6 +115,24 @@ export function createEngine(root, { onSubtitle = () => {}, onScene = () => {} }
     insight: one('.iv-insight'),
     opt: one('.iv-opt'),
     outro: one('.iv-outro'),
+    queue: one('.iv-queue'),
+    qnums: q('.iv-qnum'),
+    camId: one('.iv-caminfo-id'),
+    camCount: one('.iv-caminfo-count'),
+  }
+  const setQueue = (k, state) => {
+    const row = one(`[data-q="${k}"]`)
+    const badge = one(`[data-qnum="${k}"]`)
+    for (const n of [row, badge]) {
+      n.classList.toggle('active', state === 'active')
+      n.classList.toggle('done', state === 'done')
+    }
+  }
+  const setCamInfo = (tray) => {
+    E.camId.textContent = tray.id
+    E.camCount.textContent = `${tray.k + 1} / ${ANALYZED_COUNT}`
+    E.totalG.textContent = tray.totalG
+    E.totalC.textContent = tray.cons
   }
   const heroEl = one('.iv-tray[data-hero="1"]')
   const H = {
@@ -188,7 +206,7 @@ export function createEngine(root, { onSubtitle = () => {}, onScene = () => {} }
       tl.fromTo(E.menu, { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.7, ease: 'power3.out' }, Math.max(tSeg + 0.4, tMenu - 0.9))
       tl.fromTo(E.menuHl, { opacity: 0 }, { opacity: 1, duration: 0.14, stagger: { each: 0.11, yoyo: true, repeat: 1 } }, tMenu)
 
-      ;['pilav,', ' et,', 'çorba ve', 'sebze.'].forEach((w, i) => {
+      ;['güveç,', 'pilav,', 'fasulye ve', 'çorba.'].forEach((w, i) => {
         const at = cue(w) - 0.1
         const d = DISHES4[i]
         tl.fromTo(H.labels[i], { opacity: 0, y: H.labels[i].classList.contains('up') ? 14 : -14, scale: 0.82, xPercent: -50 }, { opacity: 1, y: 0, scale: 1, xPercent: -50, duration: 0.5, ease: 'back.out(2)' }, at)
@@ -259,40 +277,70 @@ export function createEngine(root, { onSubtitle = () => {}, onScene = () => {} }
       tl.to(E.beam, { opacity: 0.4, duration: 0.5 }, tClean)
       tl.fromTo(H.tag, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.4 }, tClean + 0.3)
 
-      // 3) bant yeniden akar; sıradaki tepsiler hızla taranır ve panel güncellenir
-      const t0 = Math.max(tClean + 0.7, cue('Toplam') - 0.4)
+      // 3) tarama sırası belirir; 1. tepsi "tamamlandı"
+      const tQ = tClean + 0.6
+      tl.fromTo(E.queue, { opacity: 0, x: -36 }, { opacity: 1, x: 0, duration: 0.7, ease: 'power3.out' }, tQ)
+      tl.fromTo(E.qnums, { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.4, stagger: 0.1, ease: 'back.out(2.2)' }, tQ + 0.2)
+      tl.call(() => setQueue(0, 'done'), null, tQ + 0.5)
+    },
+
+    // Bant tepsi tepsi ilerler: her tepsi kameranın altında durur, taranır, sonucu panele gider.
+    sequence(tl, D, cue) {
+      setStep(tl, 4, 0)
       const N = ANALYZED_COUNT - 1
-      const endT = D + TAIL
-      const ta = 1.2
-      const T = Math.max(5, endT - 0.9 - t0)
-      const v = (N * TRAY_GAP) / (T - ta / 2)
-      const a = (v * ta) / 2
-      const d0 = scanDist(0)
-      tl.to(st, { dist: d0 + a, duration: ta, ease: 'power1.in' }, t0)
-      tl.to(st, { dist: d0 + a + v * (endT - t0 - ta), duration: endT - t0 - ta, ease: 'none' }, t0 + ta)
+      const t0 = 0.2
+      const endT = D + TAIL - 1.2
+      const per = (endT - t0) / N
+      const move = Math.min(1.3, per * 0.38)
+      const dwell = per - move
       const target = posOf(one('.iv-kpi[data-kpi="total"] .iv-kpi-value'))
+      let t = t0
       for (let k = 1; k <= N; k++) {
-        const dk = k * TRAY_GAP
-        const ts = t0 + (dk <= a ? ta * Math.sqrt(dk / a) : ta + (dk - a) / v)
+        const tray = BELT_TRAYS.find((x) => x.k === k)
         const trayEl = one(`.iv-tray[data-k="${k}"]`)
         const boxes = trayEl.querySelectorAll('.iv-mini-box')
-        tl.fromTo(E.beam, { opacity: 0.95 }, { opacity: 0.4, duration: 0.7 }, ts - 0.05)
-        tl.fromTo(E.flash, { opacity: 0.45 }, { opacity: 0, duration: 0.4 }, ts)
-        tl.fromTo(boxes, { opacity: 0, scale: 1.2, transformOrigin: '50% 50%' }, { opacity: 1, scale: 1, duration: 0.3, stagger: 0.04 }, ts)
-        tl.to(boxes, { opacity: 0.22, duration: 0.8 }, ts + 0.9)
-        tl.fromTo(trayEl.querySelector('.iv-mini-tag'), { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.35 }, ts + 0.15)
-        const end = fly(tl, { x: SCAN_LEFT + 150, y: TRAYS_TOP + 100 }, target, '#5fd4ff', ts + 0.1, 0.85)
-        tl.to(pv, { ...SNAPSHOTS[k + 1], duration: 0.8, ease: 'power2.out', onUpdate: renderPanel }, end - 0.1)
+        const chips = trayEl.querySelectorAll('.iv-mini-chip')
+        const grid = trayEl.querySelector('.iv-grid')
+        const sweep = trayEl.querySelector('.iv-sweep')
+        tl.call(() => setQueue(k, 'active'), null, t)
+        tl.to(st, { dist: scanDist(k), duration: move, ease: 'power2.inOut' }, t)
+        const ts = t + move // tepsi kameranın altında
+        tl.call(() => setCamInfo(tray), null, ts - 0.15)
+        if (k === 1) tl.to(E.caminfo, { opacity: 1, duration: 0.4 }, ts - 0.2)
+        tl.fromTo(E.viewfinder, { opacity: 0, scale: 1.1 }, { opacity: 1, scale: 1, duration: 0.3, ease: 'power3.out' }, ts - 0.12)
+        tl.fromTo(E.beam, { opacity: 0.95 }, { opacity: 0.5, duration: 0.7 }, ts)
+        tl.fromTo(E.flash, { opacity: 0.55 }, { opacity: 0, duration: 0.4 }, ts)
+        tl.fromTo(grid, { opacity: 0 }, { opacity: 0.85, duration: 0.25 }, ts + 0.05)
+        const sweepDur = Math.min(0.8, dwell * 0.35)
+        tl.fromTo(sweep, { y: -4, opacity: 1 }, { y: 204, duration: sweepDur, ease: 'sine.inOut' }, ts + 0.05)
+        tl.to(sweep, { opacity: 0, duration: 0.15 }, ts + 0.05 + sweepDur)
+        tl.fromTo(boxes, { opacity: 0, scale: 1.2, transformOrigin: '50% 50%' }, { opacity: 1, scale: 1, duration: 0.3, stagger: 0.07 }, ts + 0.2)
+        tl.fromTo(chips, { opacity: 0, scale: 0.6, xPercent: -50, yPercent: -50 }, { opacity: 1, scale: 1, xPercent: -50, yPercent: -50, duration: 0.3, stagger: 0.08, ease: 'back.out(2)' }, ts + 0.3)
+        const tDone = ts + dwell * 0.55
+        tl.call(() => setQueue(k, 'done'), null, tDone)
+        tl.fromTo(trayEl.querySelector('.iv-mini-tag'), { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.35 }, tDone)
+        const end = fly(tl, { x: SCAN_LEFT + 150, y: TRAYS_TOP + 100 }, target, '#5fd4ff', tDone, 0.75)
+        tl.to(pv, { ...SNAPSHOTS[k + 1], duration: 0.7, ease: 'power2.out', onUpdate: renderPanel }, end - 0.1)
         glow(tl, E.kpiGlow, end - 0.1)
-        BELT_TRAYS.find((t) => t.k === k).items.forEach((it) => it.pct > 0 && glow(tl, rowGlow(it.id), end))
+        tray.items.forEach((it) => it.pct > 0 && glow(tl, rowGlow(it.id), end))
         revealFeed(tl, k, end - 0.1)
+        const tLeave = ts + dwell - 0.25
+        tl.to([...chips, grid], { opacity: 0, duration: 0.25 }, tLeave)
+        tl.to(boxes, { opacity: 0.22, duration: 0.25 }, tLeave)
+        tl.to(E.viewfinder, { opacity: 0, duration: 0.25 }, tLeave)
+        t = ts + dwell
       }
+      // son tepsiden sonra bant hızlanarak akmaya devam eder
+      const rest = D + TAIL - t
+      tl.to(st, { dist: scanDist(N) + 320, duration: rest, ease: 'power1.in' }, t)
+      tl.to(E.caminfo, { opacity: 0, duration: 0.5 }, t)
       tl.fromTo(E.insight, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out' }, Math.min(cue('Yönetim artık'), D - 0.5))
-      this._beltV = v
+      this._beltV = (2 * 320) / Math.max(0.5, rest)
     },
 
     optimize(tl, D, cue) {
       setStep(tl, 5, 0)
+      tl.to(E.queue, { opacity: 0, x: -30, duration: 0.6, ease: 'power2.in' }, 0)
       const v = this._beltV || 150
       tl.to(st, { dist: `+=${v * 1.6}`, duration: 3.2, ease: 'power1.out' }, 0)
       tl.to(E.dim, { opacity: 0.84, duration: 1.1, ease: 'power2.inOut' }, 0)
@@ -348,6 +396,9 @@ export function createEngine(root, { onSubtitle = () => {}, onScene = () => {} }
     H.g.forEach((n) => (n.textContent = '0'))
     E.totalG.textContent = '0'
     E.totalC.textContent = '0'
+    E.camId.textContent = HERO.id
+    E.camCount.textContent = `1 / ${ANALYZED_COUNT}`
+    for (let k = 0; k < ANALYZED_COUNT; k++) setQueue(k, 'wait')
     applyStep(0)
     onSubtitle('')
     tick()
