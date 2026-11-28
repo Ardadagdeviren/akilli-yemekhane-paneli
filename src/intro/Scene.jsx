@@ -2,11 +2,19 @@
 import { memo, useMemo } from 'react'
 import { Leaf, Trash2, EyeOff, CircleHelp, Sparkles, Check, ScanLine, ChartColumn, TrendingDown, Wallet, Cpu } from 'lucide-react'
 import {
-  BELT_TRAYS, DISHES4, MENU, FEED, HERO, OPT, OPT_MAX, OPT_SAVED_KG, FORECAST, trayGeometry,
+  BELT_TRAYS, DISHES4, MENU, FEED, HERO, OPT, OPT_MAX, OPT_SAVED_KG, FORECAST, QUEUE, SNAPSHOTS, COMP, trayGeometry,
 } from './demoData.js'
 
+// Servis sonunda tüketimi en düşük yemek (paneldeki öne çıkan bilgi)
+const LAST = SNAPSHOTS[SNAPSHOTS.length - 1]
+const WORST = DISHES4.reduce((a, d) => (LAST[`c_${d.id}`] < LAST[`c_${a.id}`] ? d : a))
+const PILAV = OPT.find((o) => o.name === 'Pirinç Pilavı')
+// Günlük tasarruf: azaltılan kg × birim maliyet (TL/kg, dishes.js ile aynı ölçek)
+const COST_PER_KG = { 'Etli Güveç': 330, 'Pirinç Pilavı': 58, 'Kuru Fasulye': 98, 'Mercimek Çorbası': 36 }
+const OPT_TL = OPT.reduce((s, o) => s + Math.max(0, o.today - o.rec) * COST_PER_KG[o.name], 0)
+
 // Etiket merkezleri (tepsi koordinatı): yan yana iki etiket çakışmasın diye dışa doğru kaydırılır.
-const LABEL_X = { pilav: 48, et: 252, sebze: 48, corba: 252 }
+const LABEL_X = { guvec: 48, pilav: 252, fasulye: 48, corba: 252 }
 const STEPS = ['Görüntü alma', 'Yemek tanıma', 'Kalan miktar', 'Veri aktarımı', 'Üretim optimizasyonu']
 
 function Defs() {
@@ -61,10 +69,9 @@ function Tray({ tray }) {
       <svg className="iv-tray-svg" viewBox="0 0 300 200" width="300" height="200" aria-hidden>
         <rect x="4" y="8" width="296" height="194" rx="18" fill="rgba(0,0,0,.45)" />
         <rect x="0" y="0" width="300" height="196" rx="18" fill="url(#iv-steel)" stroke="rgba(255,255,255,.55)" strokeWidth="1.2" />
-        {['pilav', 'et', 'sebze', 'corba'].map((id) => {
-          const c = { pilav: [14, 14, 132, 80], et: [154, 14, 132, 80], sebze: [14, 106, 162, 80], corba: [186, 106, 100, 80] }[id]
-          return <rect key={id} x={c[0]} y={c[1]} width={c[2]} height={c[3]} rx="12" fill="url(#iv-well)" stroke="rgba(60,70,80,.35)" strokeWidth="1" />
-        })}
+        {Object.entries(COMP).map(([id, c]) => (
+          <rect key={id} x={c.x} y={c.y} width={c.w} height={c.h} rx="12" fill="url(#iv-well)" stroke="rgba(60,70,80,.35)" strokeWidth="1" />
+        ))}
         <g className="iv-food">
           {geo.map((g) => (
             <g key={g.id}>{g.parts.map((p, i) => <Part key={i} p={p} />)}</g>
@@ -109,13 +116,21 @@ function Tray({ tray }) {
       {tray.analyzed && !tray.hero && (
         <div className="iv-mini-ov">
           <svg viewBox="0 0 300 200" width="300" height="200" aria-hidden>
+            <rect className="iv-grid" x="0" y="0" width="300" height="196" rx="18" fill="url(#iv-gridpat)" />
             {geo.filter((g) => g.box).map((g) => (
               <rect key={g.id} className="iv-mini-box" x={g.box[0]} y={g.box[1]} width={g.box[2]} height={g.box[3]} rx="8" stroke={g.color} fill={`${g.color}2a`} />
             ))}
           </svg>
+          <i className="iv-sweep" />
+          {geo.map((g) => (
+            <span key={g.id} className={`iv-mini-chip ${g.pct ? '' : 'clean'}`} style={{ left: g.cx, top: g.cy, '--c': g.color }}>
+              {g.short} {g.pct ? `%${g.pct}` : '✓'}
+            </span>
+          ))}
           <div className="iv-mini-tag"><Check size={13} /> {tray.id} · {tray.totalG} g artık</div>
         </div>
       )}
+      {tray.analyzed && <span className="iv-qnum" data-qnum={tray.k}>{tray.k + 1}</span>}
     </div>
   )
 }
@@ -180,8 +195,8 @@ function Camera() {
         <i className="cross" />
       </div>
       <div className="iv-caminfo">
-        <div className="top"><span className="rec"><i />REC</span> CAM-01 · Bant 1 · 30 fps</div>
-        <div className="mid"><ScanLine size={16} /> Tepsi <b>{HERO.id}</b> <span>en net kare seçildi</span></div>
+        <div className="top"><span className="rec"><i />REC</span> CAM-01 · Bant 1 <span className="iv-caminfo-count">1 / {QUEUE.length}</span></div>
+        <div className="mid"><ScanLine size={16} /> Tepsi <b className="iv-caminfo-id">{HERO.id}</b> <span>en net kare seçildi</span></div>
         <div className="iv-caminfo-total">
           Toplam artık <b><span className="iv-total-g">0</span> g</b> · Tüketim <b>%<span className="iv-total-c">0</span></b>
         </div>
@@ -204,6 +219,25 @@ function Menu() {
         </div>
       ))}
       <p>Aday sınıflar yalnızca günün 5 yemeği</p>
+    </div>
+  )
+}
+
+function Queue() {
+  return (
+    <div className="iv-queue">
+      <h5><ScanLine size={15} /> Tarama sırası · Bant 1</h5>
+      {QUEUE.map((t, i) => (
+        <div key={t.k} className="iv-q-row" data-q={t.k}>
+          <span className="n">{i + 1}</span>
+          <b>Tepsi {t.id}</b>
+          <span className="st">
+            <em className="wait">Sırada</em>
+            <em className="act">Taranıyor…</em>
+            <em className="done"><Check size={13} /> {t.totalG} g</em>
+          </span>
+        </div>
+      ))}
     </div>
   )
 }
@@ -298,8 +332,8 @@ function Panel() {
       <div className="iv-insight">
         <Sparkles size={18} />
         <div>
-          <strong>En çok geri dönen yemek: Taze Fasulye</strong>
-          <span>Tüketim %58 · porsiyon ve tarif gözden geçirilmeli</span>
+          <strong>En çok geri dönen yemek: {WORST.name}</strong>
+          <span>Tüketim %{Math.round(LAST[`c_${WORST.id}`])} · porsiyon ve tarif gözden geçirilmeli</span>
         </div>
       </div>
     </aside>
@@ -388,8 +422,8 @@ function Optimization() {
       </div>
       <footer>
         <div className="iv-opt-stat"><TrendingDown size={22} /><div><b>−{OPT_SAVED_KG} kg</b><span>günlük üretim fazlası</span></div></div>
-        <div className="iv-opt-stat"><Wallet size={22} /><div><b>≈ ₺7.400</b><span>günlük maliyet tasarrufu</span></div></div>
-        <div className="iv-opt-stat"><Leaf size={22} /><div><b>%27</b><span>daha az sebze israfı</span></div></div>
+        <div className="iv-opt-stat"><Wallet size={22} /><div><b>≈ ₺{(Math.round(OPT_TL / 100) * 100).toLocaleString('tr-TR')}</b><span>günlük maliyet tasarrufu</span></div></div>
+        <div className="iv-opt-stat"><Leaf size={22} /><div><b>%{Math.round(((PILAV.today - PILAV.rec) / PILAV.today) * 100)}</b><span>daha az pilav üretimi</span></div></div>
       </footer>
     </div>
   )
@@ -462,6 +496,7 @@ export default memo(function Scene() {
       <div className="iv-dim" />
       <Steps />
       <Menu />
+      <Queue />
       <Panel />
       <Optimization />
       <Title />

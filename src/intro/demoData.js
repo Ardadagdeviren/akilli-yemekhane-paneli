@@ -10,35 +10,36 @@ export const SCAN_LEFT = 370 // kameranın tam altındaki tepsinin sol kenarı
 export const TRAY_GAP = 420 // ardışık tepsiler arası mesafe
 export const scanDist = (k) => k * TRAY_GAP + (SCAN_LEFT - TRAY_SPAWN_X)
 
+// Sıra önemli: anlatımda "güveç, pilav, fasulye ve çorba" diye geçer, etiketler bu sırayla çıkar.
 export const DISHES4 = [
-  { id: 'pilav', name: 'Pirinç Pilavı', short: 'Pilav', portion: 200, color: '#f07a45', basePct: 0.24, conf: 97 },
-  { id: 'et', name: 'Tavuk Sote', short: 'Et', portion: 200, color: '#2cc78e', basePct: 0.09, conf: 95 },
+  { id: 'guvec', name: 'Etli Güveç', short: 'Güveç', portion: 250, color: '#f07a45', basePct: 0.14, conf: 94 },
+  { id: 'pilav', name: 'Pirinç Pilavı', short: 'Pilav', portion: 200, color: '#f5c451', basePct: 0.24, conf: 97 },
+  { id: 'fasulye', name: 'Kuru Fasulye', short: 'Fasulye', portion: 250, color: '#ec86ad', basePct: 0.18, conf: 96 },
   { id: 'corba', name: 'Mercimek Çorbası', short: 'Çorba', portion: 250, color: '#4d9bf0', basePct: 0.12, conf: 98 },
-  { id: 'sebze', name: 'Taze Fasulye', short: 'Sebze', portion: 200, color: '#ec86ad', basePct: 0.42, conf: 93 },
 ]
 
 export const MENU = [
-  ...DISHES4.map((d) => ({ id: d.id, name: d.id === 'sebze' ? 'Zeytinyağlı Taze Fasulye' : d.name, color: d.color })),
+  ...DISHES4.map((d) => ({ id: d.id, name: d.name, color: d.color })),
   { id: 'sutlac', name: 'Fırın Sütlaç', color: '#9b8cf0' },
 ]
 
 // Tepsi içindeki bölmeler (tabldot) — tepsi koordinatları (300×200)
 export const COMP = {
-  pilav: { x: 14, y: 14, w: 132, h: 80 },
-  et: { x: 154, y: 14, w: 132, h: 80 },
-  sebze: { x: 14, y: 106, w: 162, h: 80 },
+  guvec: { x: 14, y: 14, w: 132, h: 80 },
+  pilav: { x: 154, y: 14, w: 132, h: 80 },
+  fasulye: { x: 14, y: 106, w: 162, h: 80 },
   corba: { x: 186, y: 106, w: 100, h: 80 },
 }
 export const compCenter = (id) => ({ x: COMP[id].x + COMP[id].w / 2, y: COMP[id].y + COMP[id].h / 2 })
 
-// Kameradan geçen ve analiz edilen tepsiler (kalan %: pilav, et, çorba, sebze)
+// Kameradan sırayla geçen ve analiz edilen tepsiler (kalan %: güveç, pilav, fasulye, çorba)
 const ANALYZED = [
-  [40, 15, 10, 65], // kahraman tepsi — ayrıntılı analiz edilir
-  [20, 0, 5, 80],
-  [55, 10, 0, 40],
-  [0, 0, 20, 90],
-  [35, 25, 15, 50],
-  [10, 0, 0, 70],
+  [15, 40, 25, 10], // 1. tepsi — ayrıntılı analiz edilir
+  [0, 20, 45, 5],
+  [10, 55, 0, 0],
+  [30, 0, 60, 20],
+  [0, 35, 15, 15],
+  [20, 10, 0, 0],
 ]
 export const ANALYZED_COUNT = ANALYZED.length
 
@@ -78,7 +79,9 @@ for (let k = -3; k <= 9; k++) {
 }
 export const HERO = BELT_TRAYS.find((t) => t.hero)
 export const HERO_PORTION = DISHES4.reduce((s, d) => s + d.portion, 0)
-export const HERO_CONSUMPTION = Math.round((1 - HERO.totalG / HERO_PORTION) * 100)
+for (const t of BELT_TRAYS) t.cons = Math.round((1 - t.totalG / HERO_PORTION) * 100)
+export const HERO_CONSUMPTION = HERO.cons
+export const QUEUE = BELT_TRAYS.filter((t) => t.analyzed)
 export const FEED = BELT_TRAYS.filter((t) => t.analyzed).reverse()
 
 // Panel değerleri: öğle servisinin o ana kadarki durumu + her yeni tepsi
@@ -106,10 +109,10 @@ export const SNAPSHOTS = (() => {
 
 // Yapay zekâ üretim önerisi (kg) — örnek veri
 export const OPT = [
-  { name: 'Pirinç Pilavı', color: '#f07a45', today: 220, rec: 185 },
-  { name: 'Tavuk Sote', color: '#2cc78e', today: 260, rec: 268 },
+  { name: 'Etli Güveç', color: '#f07a45', today: 280, rec: 286 },
+  { name: 'Pirinç Pilavı', color: '#f5c451', today: 220, rec: 185 },
+  { name: 'Kuru Fasulye', color: '#ec86ad', today: 300, rec: 262 },
   { name: 'Mercimek Çorbası', color: '#4d9bf0', today: 310, rec: 290 },
-  { name: 'Taze Fasulye', color: '#ec86ad', today: 240, rec: 175 },
 ]
 export const OPT_MAX = 320
 export const OPT_SAVED_KG = OPT.reduce((s, o) => s + Math.max(0, o.today - o.rec), 0) - OPT.reduce((s, o) => s + Math.max(0, o.rec - o.today), 0)
@@ -173,6 +176,31 @@ export function trayGeometry(tray) {
       } else {
         parts.push({ t: 'circle', cx, cy, r: 26, fill: 'none', stroke: '#d9a066', sw: 2, opacity: 0.35 })
       }
+    } else if (it.id === 'guvec') {
+      // toprak güveç kabı: kap her zaman görünür, içindeki yemek kalan miktara göre küçülür
+      const prx = c.w / 2 - 5
+      const pry = c.h / 2 - 5
+      parts.push({ t: 'ellipse', cx, cy: cy + 3, rx: prx, ry: pry, fill: 'rgba(0,0,0,.35)' })
+      parts.push({ t: 'ellipse', cx, cy, rx: prx, ry: pry, fill: '#9c4a26' })
+      parts.push({ t: 'ellipse', cx, cy: cy - 1, rx: prx - 4, ry: pry - 4, fill: '#c8683a' })
+      parts.push({ t: 'ellipse', cx, cy: cy + 1, rx: prx - 9, ry: pry - 9, fill: '#7a3518' })
+      if (s > 0) {
+        const rx = (prx - 11) * s
+        const ry = (pry - 10) * s
+        seg = blobPath(cx, cy + 1, rx, ry, r, 10, 0.2)
+        parts.push({ t: 'path', d: seg, fill: '#b5421c' })
+        const n = Math.round(4 + 12 * s)
+        for (let i = 0; i < n; i++) {
+          const [px, py] = inEllipse(cx, cy + 1, rx * 0.75, ry * 0.7, r)
+          const kind = r()
+          if (kind < 0.45) parts.push({ t: 'rect', x: px - 5, y: py - 4, w: 10, h: 8, rx: 2.5, rot: r() * 180, fill: '#6e2f17' }) // et
+          else if (kind < 0.75) parts.push({ t: 'rect', x: px - 4, y: py - 4, w: 8, h: 8, rx: 1.5, rot: r() * 180, fill: '#f0c96a' }) // patates
+          else parts.push({ t: 'rect', x: px - 4, y: py - 1.5, w: 8, h: 3, rx: 1.5, rot: r() * 180, fill: i % 2 ? '#4f9a35' : '#e2452c' }) // biber
+        }
+        box = [cx - rx * 1.1 - 4, cy + 1 - ry * 1.1 - 4, rx * 2.2 + 8, ry * 2.2 + 8]
+      } else {
+        parts.push({ t: 'ellipse', cx, cy: cy + 4, rx: 16, ry: 5, fill: '#b5421c', opacity: 0.35 })
+      }
     } else {
       const rx = (c.w / 2 - 9) * s
       const ry = (c.h / 2 - 8) * s
@@ -185,31 +213,18 @@ export function trayGeometry(tray) {
             const [px, py] = inEllipse(cx, cy, rx * 0.92, ry * 0.9, r)
             parts.push({ t: 'ellipse', cx: px, cy: py, rx: 2.6, ry: 1.15, rot: r() * 180, fill: r() > 0.25 ? '#fbf6e8' : '#f3e2b0' })
           }
-        } else if (it.id === 'et') {
-          seg = blobPath(cx, cy, rx, ry, r, 10, 0.24)
-          parts.push({ t: 'path', d: seg, fill: '#a9481f' })
-          const n = Math.round(4 + 12 * s)
-          for (let i = 0; i < n; i++) {
-            const [px, py] = inEllipse(cx, cy, rx * 0.75, ry * 0.7, r)
-            const w = 9 + r() * 6
-            parts.push({ t: 'rect', x: px - w / 2, y: py - 4, w, h: 8 + r() * 3, rx: 3, rot: r() * 180, fill: r() > 0.4 ? '#d48a52' : '#bf6e3a' })
-          }
-          for (let i = 0; i < n; i++) {
-            const [px, py] = inEllipse(cx, cy, rx * 0.8, ry * 0.75, r)
-            parts.push({ t: 'rect', x: px - 3, y: py - 1.5, w: 6, h: 3, rx: 1.5, rot: r() * 180, fill: i % 2 ? '#4f9a35' : '#d63a26' })
-          }
-        } else if (it.id === 'sebze') {
+        } else if (it.id === 'fasulye') {
+          // kuru fasulye: salçalı sos içinde beyaz fasulye taneleri
           seg = blobPath(cx, cy, rx, ry, r, 12, 0.18)
-          parts.push({ t: 'path', d: seg, fill: '#c0682f', opacity: 0.85 })
-          const n = Math.round(6 + 20 * s)
+          parts.push({ t: 'path', d: seg, fill: '#b8401f' })
+          const n = Math.round(14 + 50 * s * s)
           for (let i = 0; i < n; i++) {
-            const [px, py] = inEllipse(cx, cy, rx * 0.8, ry * 0.72, r)
-            const w = 18 + r() * 12
-            parts.push({ t: 'rect', x: px - w / 2, y: py - 2.6, w, h: 5.2, rx: 2.6, rot: r() * 180, fill: r() > 0.3 ? '#5c9a37' : '#77b04a' })
+            const [px, py] = inEllipse(cx, cy, rx * 0.86, ry * 0.8, r)
+            parts.push({ t: 'ellipse', cx: px, cy: py, rx: 3.8, ry: 2.4, rot: r() * 180, fill: r() > 0.3 ? '#f3e8d0' : '#e6d3ad' })
           }
-          for (let i = 0; i < 4; i++) {
-            const [px, py] = inEllipse(cx, cy, rx * 0.7, ry * 0.7, r)
-            parts.push({ t: 'circle', cx: px, cy: py, r: 2.4, fill: '#d4432c' })
+          for (let i = 0; i < 3; i++) {
+            const [px, py] = inEllipse(cx, cy, rx * 0.6, ry * 0.6, r)
+            parts.push({ t: 'rect', x: px - 4, y: py - 2, w: 8, h: 4, rx: 2, rot: r() * 180, fill: '#7a2e14' })
           }
         }
         box = [cx - rx * 1.08 - 4, cy - ry * 1.08 - 4, rx * 2.16 + 8, ry * 2.16 + 8]
@@ -217,7 +232,7 @@ export function trayGeometry(tray) {
         // boş tabak: hafif sos izleri
         for (let i = 0; i < 3; i++) {
           const [px, py] = inEllipse(cx, cy, c.w / 3, c.h / 4, r)
-          parts.push({ t: 'ellipse', cx: px, cy: py, rx: 6 + r() * 8, ry: 2 + r() * 3, rot: r() * 180, fill: it.id === 'pilav' ? '#d8cba4' : '#a9562b', opacity: 0.25 })
+          parts.push({ t: 'ellipse', cx: px, cy: py, rx: 6 + r() * 8, ry: 2 + r() * 3, rot: r() * 180, fill: it.id === 'pilav' ? '#d8cba4' : '#a9402b', opacity: 0.25 })
         }
       }
     }

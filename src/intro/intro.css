@@ -229,6 +229,44 @@
 .iv-menu-check { position: relative; margin-left: auto; opacity: 0; }
 .iv-menu p { margin: 8px 2px 0; font-size: 12px; color: #6f8296; }
 
+/* --- Tarama sırası (tepsiler tek tek) --- */
+.iv-queue {
+  left: 40px; top: 120px; width: 330px; z-index: 26; opacity: 0; padding: 16px 16px 10px; border-radius: 16px;
+  background: var(--glass); border: 1px solid var(--glass-line); backdrop-filter: blur(10px); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+.iv-queue h5 { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 14px; font-weight: 600; color: #9fb3c8; }
+.iv-queue h5 svg { color: var(--cyan); }
+.iv-q-row {
+  display: flex; align-items: center; gap: 10px; height: 38px; padding: 0 10px; margin-bottom: 4px; border-radius: 10px;
+  border: 1px solid transparent; font-size: 15px; color: #8597ab; transition: all 0.35s var(--ease);
+}
+.iv-q-row .n { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: rgba(255, 255, 255, 0.07); font-size: 12px; font-weight: 700; }
+.iv-q-row b { font-weight: 600; }
+.iv-q-row .st { margin-left: auto; font-size: 13px; }
+.iv-q-row .st em { display: none; font-style: normal; }
+.iv-q-row:not(.active):not(.done) .wait { display: inline; }
+.iv-q-row.active { color: #fff; background: rgba(20, 70, 100, 0.75); border-color: var(--cyan); box-shadow: 0 0 18px rgba(95, 212, 255, 0.3); }
+.iv-q-row.active .n { background: var(--cyan); color: #04121a; }
+.iv-q-row.active .act { display: inline; color: var(--cyan); animation: iv-blink 0.9s steps(2) infinite; }
+.iv-q-row.done { color: #c9f5de; }
+.iv-q-row.done .n { background: #34d399; color: #04170e; }
+.iv-q-row.done .done { display: inline-flex; align-items: center; gap: 4px; color: #6ff0b0; font-weight: 600; }
+
+.iv-qnum {
+  position: absolute; left: -12px; top: -12px; z-index: 3; display: grid; place-items: center; width: 30px; height: 30px; opacity: 0;
+  border-radius: 50%; background: #1b2a38; border: 2px solid #8fa3b8; color: #fff; font-family: var(--font-display); font-weight: 700; font-size: 15px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5); transition: background 0.35s, border-color 0.35s, color 0.35s;
+}
+.iv-qnum.active { background: var(--cyan); border-color: #fff; color: #04121a; box-shadow: 0 0 18px rgba(95, 212, 255, 0.8); }
+.iv-qnum.done { background: #34d399; border-color: #c9f5de; color: #04170e; }
+.iv-mini-chip {
+  position: absolute; z-index: 2; opacity: 0; transform: translate(-50%, -50%); white-space: nowrap;
+  padding: 3px 9px; border-radius: 999px; background: rgba(6, 14, 22, 0.88); border: 1.5px solid var(--c);
+  font-size: 13px; font-weight: 600; color: #fff; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+.iv-mini-chip.clean { border-color: #34d399; color: #a6f3cc; }
+.iv-caminfo-count { margin-left: auto; padding: 2px 8px; border-radius: 6px; background: rgba(95, 212, 255, 0.14); color: var(--cyan); font-weight: 700; letter-spacing: 0.04em; }
+
 /* --- Yönetim paneli --- */
 .iv-panel {
   left: 1262px; top: 40px; width: 620px; height: 900px; z-index: 25; opacity: 0; padding: 22px 24px;
