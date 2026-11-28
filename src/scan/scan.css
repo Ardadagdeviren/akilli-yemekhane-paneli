@@ -1,0 +1,110 @@
+/* Tabak Tarama prototipi */
+.scan-layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr); gap: 20px; align-items: start; }
+.scan-side { display: flex; flex-direction: column; gap: 16px; }
+@media (max-width: 1100px) { .scan-layout { grid-template-columns: 1fr; } }
+
+/* Yükleme alanı */
+.drop-zone {
+  width: 100%; min-height: 380px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  border: 2px dashed var(--border-strong); border-radius: var(--radius); background: repeating-linear-gradient(135deg, #fafaf7 0 12px, #f4f3ef 12px 24px);
+  color: var(--ink-2); cursor: pointer; transition: border-color var(--dur), background var(--dur), transform var(--dur) var(--ease);
+}
+.drop-zone strong { font-family: var(--font-display); font-size: 17px; color: var(--ink); }
+.drop-zone span { font-size: 13px; color: var(--ink-3); }
+.drop-zone:hover, .drop-zone.is-over { border-color: var(--brand); background: var(--brand-soft); }
+.drop-zone.is-over { transform: scale(0.99); }
+.drop-zone:focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
+
+/* Fotoğraf ve tespit kutuları */
+.scan-stage { display: flex; flex-direction: column; gap: 10px; }
+.scan-frame { position: relative; border-radius: var(--radius-sm); overflow: hidden; background: var(--navy-900); line-height: 0; }
+.scan-frame img { width: 100%; height: auto; display: block; transition: filter 400ms var(--ease); }
+.scan-frame.is-scanning img { filter: saturate(0.6) brightness(0.8); }
+.scan-sweep {
+  position: absolute; left: 0; right: 0; top: 0; height: 90px; pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(52, 211, 153, 0.28) 85%, #34d399);
+  border-bottom: 2px solid #34d399; box-shadow: 0 8px 24px rgba(52, 211, 153, 0.55);
+  animation: sweep 2.4s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+}
+@keyframes sweep { from { top: -90px; } to { top: 100%; } }
+.scan-grid {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0.35;
+  background-image: linear-gradient(rgba(52, 211, 153, 0.4) 1px, transparent 1px), linear-gradient(90deg, rgba(52, 211, 153, 0.4) 1px, transparent 1px);
+  background-size: 40px 40px; animation: fade-pulse 1.6s ease-in-out infinite;
+}
+@keyframes fade-pulse { 50% { opacity: 0.12; } }
+
+.det-box {
+  position: absolute; border: 2px solid var(--dish); border-radius: 6px; background: color-mix(in srgb, var(--dish) 14%, transparent);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25), 0 0 18px color-mix(in srgb, var(--dish) 60%, transparent);
+  opacity: 0; animation: box-in 420ms var(--ease) forwards; line-height: 1.2;
+}
+@keyframes box-in { from { opacity: 0; transform: scale(1.15); } to { opacity: 1; transform: scale(1); } }
+.det-label {
+  position: absolute; left: -2px; bottom: 100%; margin-bottom: 3px; padding: 2px 7px; border-radius: 5px; white-space: nowrap;
+  background: var(--dish); color: #fff; font-size: 11px; font-weight: 700; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+.stage-reset { align-self: flex-start; }
+.btn-ghost { background: transparent; border-color: var(--border); color: var(--ink-2); }
+.btn-ghost:hover:not(:disabled) { background: var(--bg); }
+
+/* Menü */
+.menu-input { display: flex; gap: 8px; }
+.menu-input input {
+  flex: 1; min-width: 0; padding: 9px 12px; border: 1px solid var(--border-strong); border-radius: 10px; font: inherit; font-size: 14px; background: var(--surface);
+}
+.menu-input input:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; border-color: transparent; }
+.menu-empty { margin: 12px 0 0; color: var(--ink-3); font-size: 13px; }
+.menu-chips { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.menu-chip {
+  display: inline-flex; align-items: center; gap: 7px; padding: 5px 6px 5px 11px; border-radius: 999px; font-size: 13px; font-weight: 600;
+  background: color-mix(in srgb, var(--dish) 10%, white); border: 1px solid color-mix(in srgb, var(--dish) 35%, white);
+}
+.menu-chip button { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 0; background: transparent; color: var(--ink-3); cursor: pointer; }
+.menu-chip button:hover:not(:disabled) { background: rgba(0, 0, 0, 0.08); color: var(--ink); }
+.chip-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--dish); flex: none; }
+
+/* Tara butonu */
+.scan-cta {
+  display: flex; align-items: center; justify-content: center; gap: 10px; padding: 16px; border: 0; border-radius: var(--radius);
+  font-family: var(--font-display); font-size: 18px; font-weight: 800; color: #fff; cursor: pointer;
+  background: linear-gradient(135deg, var(--brand), #0d7f52); box-shadow: 0 10px 24px -12px rgba(18, 165, 107, 0.9);
+  transition: transform 120ms, box-shadow var(--dur), opacity var(--dur);
+}
+.scan-cta:hover:not(:disabled) { box-shadow: 0 14px 30px -12px rgba(18, 165, 107, 1); }
+.scan-cta:active:not(:disabled) { transform: scale(0.98); }
+.scan-cta:disabled { cursor: not-allowed; opacity: 0.55; }
+.scan-cta:focus-visible { outline: 3px solid var(--navy-700); outline-offset: 3px; }
+.spin { animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.scan-hint { margin: -6px 0 0; text-align: center; color: var(--ink-3); font-size: 13px; }
+.scan-error { display: flex; gap: 8px; align-items: flex-start; padding: 12px 14px; border-radius: 10px; background: var(--critical-bg); color: var(--critical); font-size: 13.5px; font-weight: 600; }
+
+/* Sonuçlar */
+.result-hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: 12px; background: linear-gradient(135deg, var(--navy-800), var(--navy-700)); color: #fff; margin-bottom: 14px; }
+.result-hero .eyebrow { color: rgba(255, 255, 255, 0.65); display: block; }
+.result-hero strong { font-family: var(--font-display); font-size: 38px; line-height: 1; }
+.result-hero p { margin: 0; font-size: 12.5px; color: rgba(255, 255, 255, 0.75); text-align: right; }
+.sum-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.sum-row { padding: 12px 14px; border: 1px solid var(--border); border-left: 4px solid var(--dish); border-radius: 10px; opacity: 0; animation: row-in 420ms var(--ease) forwards; }
+.sum-row:nth-child(2) { animation-delay: 80ms; } .sum-row:nth-child(3) { animation-delay: 160ms; } .sum-row:nth-child(4) { animation-delay: 240ms; }
+.sum-row:nth-child(5) { animation-delay: 320ms; } .sum-row:nth-child(n+6) { animation-delay: 400ms; }
+@keyframes row-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.sum-head { display: flex; align-items: center; gap: 8px; }
+.sum-head strong { flex: 1; font-size: 14.5px; }
+.sum-status { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; }
+.sum-status.good { background: var(--good-bg); color: var(--good); }
+.sum-status.warn { background: var(--warning-bg); color: var(--warning); }
+.sum-bar { height: 8px; margin: 10px 0 6px; border-radius: 99px; background: var(--bg); overflow: hidden; }
+.sum-bar span { display: block; height: 100%; background: var(--dish); transform-origin: left; transition: transform 800ms var(--ease); }
+.sum-meta { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--ink-3); }
+.sum-meta b { color: var(--ink); font-size: 13px; }
+.det-notes { margin-top: 12px; font-size: 13px; }
+.det-notes summary { cursor: pointer; font-weight: 600; color: var(--ink-2); }
+.det-notes ol { margin: 8px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; color: var(--ink-2); }
+.det-notes pre { margin: 8px 0 0; padding: 12px; border-radius: 8px; background: var(--navy-900); color: #d1fae5; font-size: 11.5px; overflow-x: auto; }
+.result-foot { margin: 12px 0 0; font-size: 11.5px; color: var(--ink-3); }
+
+@media (prefers-reduced-motion: reduce) {
+  .scan-sweep, .scan-grid, .det-box, .sum-row, .spin { animation: none; opacity: 1; }
+}

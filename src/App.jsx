@@ -8,6 +8,7 @@ import TimeAnalysis from './pages/TimeAnalysis.jsx'
 import AiRecommendations from './pages/AiRecommendations.jsx'
 import CostSavings from './pages/CostSavings.jsx'
 import Reports from './pages/Reports.jsx'
+import PlateScan from './pages/PlateScan.jsx'
 import IntroVideo from './intro/IntroVideo.jsx'
 
 export default function App() {
@@ -24,6 +25,7 @@ export default function App() {
             <Route path="oneriler" element={<AiRecommendations />} />
             <Route path="maliyet" element={<CostSavings />} />
             <Route path="raporlar" element={<Reports />} />
+            <Route path="tarama" element={<PlateScan />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>

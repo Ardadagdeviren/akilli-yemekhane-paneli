@@ -2,13 +2,14 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import {
   LayoutDashboard, Trash2, UtensilsCrossed, CalendarRange, Sparkles, Wallet, FileText,
-  Bell, Camera, Leaf, Menu, X, Clapperboard,
+  Bell, Camera, Leaf, Menu, X, Clapperboard, ScanLine,
 } from 'lucide-react'
 import { useData } from '../context/DataContext.jsx'
 import { fmtDateLong } from '../utils/format.js'
 
 export const NAV = [
   { to: '/', label: 'Genel Bakış', icon: LayoutDashboard },
+  { to: '/tarama', label: 'Tabak Tarama', icon: ScanLine, badge: 'Canlı' },
   { to: '/israf', label: 'İsraf Analizi', icon: Trash2 },
   { to: '/yemekler', label: 'Yemek Performansı', icon: UtensilsCrossed },
   { to: '/zaman', label: 'Zaman Analizi', icon: CalendarRange },
