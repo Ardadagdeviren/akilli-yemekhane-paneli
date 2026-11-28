@@ -8,12 +8,14 @@ import TimeAnalysis from './pages/TimeAnalysis.jsx'
 import AiRecommendations from './pages/AiRecommendations.jsx'
 import CostSavings from './pages/CostSavings.jsx'
 import Reports from './pages/Reports.jsx'
+import IntroVideo from './intro/IntroVideo.jsx'
 
 export default function App() {
   return (
     <DataProvider>
       <HashRouter>
         <Routes>
+          <Route path="tanitim" element={<IntroVideo />} />
           <Route element={<Layout />}>
             <Route index element={<Overview />} />
             <Route path="israf" element={<WasteAnalysis />} />

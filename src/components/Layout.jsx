@@ -2,7 +2,7 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import {
   LayoutDashboard, Trash2, UtensilsCrossed, CalendarRange, Sparkles, Wallet, FileText,
-  Bell, Camera, Leaf, Menu, X,
+  Bell, Camera, Leaf, Menu, X, Clapperboard,
 } from 'lucide-react'
 import { useData } from '../context/DataContext.jsx'
 import { fmtDateLong } from '../utils/format.js'
@@ -52,6 +52,10 @@ function Sidebar({ isOpen, onClose }) {
           </div>
           <Camera size={16} aria-hidden />
         </div>
+        <NavLink to="/tanitim" className="nav-link" onClick={onClose}>
+          <Clapperboard size={18} aria-hidden />
+          <span>Tanıtım Videosu</span>
+        </NavLink>
         <p className="sidebar-note">Demo modu · Örnek veriler</p>
       </div>
     </aside>
